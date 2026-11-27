@@ -1,0 +1,46 @@
+title: Script Interpreter Executes User-Writable Script
+id: e5b0658f-9069-458c-94a9-05592a93c733
+status: test
+description: Detects a Windows script interpreter executing content from a user-writable or temporary directory.
+references:
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_susp_script_exec_from_env_folder.yml
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.t1059
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_interpreter:
+        Image|endswith:
+            - '\cscript.exe'
+            - '\wscript.exe'
+            - '\mshta.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_path:
+        CommandLine|contains:
+            - '\AppData\Local\Temp\'
+            - '\AppData\Roaming\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+            - '%TEMP%'
+            - '%APPDATA%'
+    selection_extension:
+        CommandLine|contains:
+            - '.js'
+            - '.jse'
+            - '.vbs'
+            - '.vbe'
+            - '.wsf'
+            - '.hta'
+            - '.ps1'
+    condition: all of selection_*
+falsepositives:
+    - Software installers and enterprise logon scripts staged in temporary folders
+level: medium

@@ -1,0 +1,45 @@
+{
+  "alert_id": "sigma-0123456789abcdef01234567",
+  "as_of": "2025-01-06T10:01:08.000Z",
+  "scope": {
+    "window_start": "2025-01-06T09:00:00Z",
+    "window_end": "2025-01-06T14:00:00Z"
+  },
+  "rule": {
+    "id": "11111111-2222-4333-8444-555555555555",
+    "title": "PowerShell Script Block With Network Retrieval",
+    "level": "high",
+    "logsource": {
+      "product": "windows",
+      "category": "ps_script"
+    },
+    "detection": {
+      "selection": {
+        "ScriptBlockText|contains": ["Invoke-WebRequest", "DownloadString"]
+      },
+      "condition": "selection"
+    },
+    "falsepositives": ["Approved administrative download scripts"]
+  },
+  "event": {
+    "index": "dedale-winlogbeat-final-11pc-5h-set01",
+    "id": "EXAMPLE_DOCUMENT_ID",
+    "timestamp": "2025-01-06T10:01:05.579Z",
+    "host": "CLIENT2.breach.local",
+    "fields": {
+      "event.code": "4104",
+      "winlog.channel": "Microsoft-Windows-PowerShell/Operational",
+      "message": "Example PowerShell script block event",
+      "process.command_line": "powershell.exe -NoProfile -Command <example>",
+      "process.entity_id": "EXAMPLE-PROCESS-ENTITY-ID",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "process.parent.entity_id": "EXAMPLE-PARENT-ENTITY-ID",
+      "process.parent.name": "cmd.exe",
+      "process.parent.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.parent.command_line": "cmd.exe /c <example>"
+    }
+  },
+  "matched_on": ["ScriptBlockText"]
+}
+

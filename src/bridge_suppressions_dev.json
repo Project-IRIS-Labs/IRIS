@@ -1,0 +1,24 @@
+{
+ "policy_version": "dev-20261120-1",
+ "scope": "DEV dedale-winlogbeat-6pc-5h-20250106 only; LLM dispatch suppression, not detection removal",
+ "policies": [
+  {
+   "id": "DEV-FIREFOX-SELENIUM-MARIONETTE-1",
+   "reason": "geckodriver(Selenium)가 띄운 Firefox 자동화 브라우저. --marionette, localhost 전용 원격 디버깅, 임시 rust_mozprofile 프로필, 부모 geckodriver.exe 또는 같은 firefox.exe. 2026-11-20 DEV 5시간 후보 396건 전부가 이 형태.",
+   "sources": [
+    "SIGMA"
+   ],
+   "sigma_rule_ids": [
+    "b3d34dc5-2efd-4ae3-845f-8ec14921f449"
+   ],
+   "event_code": "1",
+   "image": "C:\\Program Files (x86)\\Mozilla Firefox\\firefox.exe",
+   "command_line_regex": "^\"C:\\\\Program Files \\(x86\\)\\\\Mozilla Firefox\\\\firefox\\.exe\" --marionette --remote-debugging-port \\d{2,5} --remote-allow-hosts localhost -no-remote -profile C:\\\\Users\\\\[^\\\\\"]+\\\\AppData\\\\Local\\\\Temp\\\\rust_mozprofile[A-Za-z0-9]+$",
+   "parent_images": [
+    "C:\\Python37\\geckodriver.exe",
+    "C:\\Program Files (x86)\\Mozilla Firefox\\firefox.exe"
+   ],
+   "review_note": "공격자가 같은 경로에 geckodriver.exe를 두거나 같은 인자로 Firefox를 띄우면 억제된다. 원장에 suppressed_policy로 남으므로 주기적으로 표본을 검토한다."
+  }
+ ]
+}

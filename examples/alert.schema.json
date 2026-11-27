@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iris/sigma-alert.schema.json",
+  "title": "IRIS Sigma Alert",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["alert_id", "as_of", "scope", "rule", "event", "matched_on"],
+  "properties": {
+    "alert_id": {
+      "type": "string",
+      "pattern": "^sigma-[a-f0-9]{24}$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["window_start", "window_end"],
+      "properties": {
+        "window_start": {"type": "string", "format": "date-time"},
+        "window_end": {"type": "string", "format": "date-time"}
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "title", "level", "logsource", "detection", "falsepositives"],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "level": {"type": "string", "enum": ["informational", "low", "medium", "high", "critical"]},
+        "logsource": {"type": "object"},
+        "detection": {"type": "object"},
+        "falsepositives": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "id", "timestamp", "host", "fields"],
+      "properties": {
+        "index": {"type": "string"},
+        "id": {"type": "string"},
+        "timestamp": {"type": "string", "format": "date-time"},
+        "host": {"type": "string"},
+        "fields": {
+          "type": "object",
+          "properties": {
+            "event.code": {"type": "string"},
+            "winlog.channel": {"type": "string"},
+            "message": {"type": "string"},
+            "process.command_line": {"type": "string"},
+            "process.entity_id": {"type": "string"},
+            "process.name": {"type": "string"},
+            "process.executable": {"type": "string"},
+            "process.parent.entity_id": {"type": "string"},
+            "process.parent.name": {"type": "string"},
+            "process.parent.executable": {"type": "string"},
+            "process.parent.command_line": {"type": "string"}
+          }
+        }
+      }
+    },
+    "matched_on": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string"}
+    }
+  }
+}
+

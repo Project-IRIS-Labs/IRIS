@@ -1,0 +1,32 @@
+title: PowerShell Script Block With Encoded Or In-Memory Primitive
+id: 5abe3c49-5fd8-4d5e-8a29-ae7fe95d433d
+status: test
+description: Detects expression-based, reflective, or memory-loading primitives in PowerShell script-block telemetry.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://attack.mitre.org/techniques/T1027/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.defense-evasion
+    - attack.t1059.001
+    - attack.t1027
+logsource:
+    product: windows
+    category: ps_script
+detection:
+    selection_event:
+        EventID: '4104'
+    selection_primitive:
+        ScriptBlockText|contains:
+            - 'FromBase64String'
+            - 'Invoke-Expression'
+            - 'IEX('
+            - 'Reflection.Assembly'
+            - 'Add-Type'
+    condition: all of selection_*
+falsepositives:
+    - Security testing and authorized administrative automation
+    - Software deployment scripts using encoded configuration data
+level: high

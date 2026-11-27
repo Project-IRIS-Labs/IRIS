@@ -1,0 +1,38 @@
+title: Accessibility Binary IFEO Hijack
+id: 61bdbcce-9ff1-4b7a-928d-6cbe52a6662e
+status: test
+description: Detects an IFEO Debugger modification targeting a Windows accessibility executable.
+references:
+    - https://attack.mitre.org/techniques/T1546/008/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546.008
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_tool:
+        Image|endswith:
+            - '\reg.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_target:
+        CommandLine|contains:
+            - 'sethc.exe'
+            - 'utilman.exe'
+            - 'osk.exe'
+            - 'magnify.exe'
+            - 'narrator.exe'
+            - 'displayswitch.exe'
+            - 'atbroker.exe'
+    selection_debugger:
+        CommandLine|contains: 'Debugger'
+    condition: all of selection_*
+falsepositives:
+    - Accessibility testing in controlled environments
+level: critical

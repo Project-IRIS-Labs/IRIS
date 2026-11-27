@@ -1,0 +1,33 @@
+title: PowerShell Script Block With Network Retrieval
+id: eac99b90-0565-46f2-9ea6-8941aa52c472
+status: test
+description: Detects PowerShell script-block content that retrieves data from a remote location. The event remains a single investigation seed and performs no correlation.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://attack.mitre.org/techniques/T1105/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.command-and-control
+    - attack.t1059.001
+    - attack.t1105
+logsource:
+    product: windows
+    category: ps_script
+detection:
+    selection_event:
+        EventID: '4104'
+    selection_retrieval:
+        ScriptBlockText|contains:
+            - 'Invoke-WebRequest'
+            - 'DownloadString'
+            - 'DownloadFile'
+            - 'Start-BitsTransfer'
+            - 'Net.WebClient'
+            - 'HttpClient'
+    condition: all of selection_*
+falsepositives:
+    - Approved software deployment and administrative download scripts
+    - Package managers and enterprise bootstrap scripts
+level: medium

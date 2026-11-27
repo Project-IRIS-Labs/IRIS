@@ -1,0 +1,27 @@
+title: Ntdsutil Creates Installation Media
+id: f24ac322-dcf9-42cc-9ebc-21a0a211a8e2
+status: test
+description: Detects ntdsutil using the IFM create workflow that can copy Active Directory credential material.
+references:
+    - https://attack.mitre.org/techniques/T1003/003/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.credential-access
+    - attack.t1003.003
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\ntdsutil.exe'
+    selection_ifm:
+        CommandLine|contains: 'ifm'
+    selection_create:
+        CommandLine|contains: 'create'
+    condition: all of selection_*
+falsepositives:
+    - Authorized domain controller installation media creation
+level: critical

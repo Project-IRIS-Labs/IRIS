@@ -1,0 +1,42 @@
+title: Archive Utility Collects User Data
+id: b887e224-fc5c-48ee-9668-c29b420a74a8
+status: test
+description: Detects archive creation commands referencing user-profile, public, or desktop data. The rule is intentionally medium confidence for LLM follow-up.
+references:
+    - https://attack.mitre.org/techniques/T1560/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.collection
+    - attack.t1560.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_archiver:
+        - Image|endswith:
+              - '\7z.exe'
+              - '\7za.exe'
+              - '\rar.exe'
+              - '\winrar.exe'
+              - '\tar.exe'
+        - CommandLine|contains: 'Compress-Archive'
+    selection_archive_extension:
+        CommandLine|contains:
+            - '.zip'
+            - '.7z'
+            - '.rar'
+            - '.tar'
+    selection_user_data:
+        CommandLine|contains:
+            - '\Users\Public\'
+            - '\Desktop\'
+            - '\Documents\'
+            - '\Downloads\'
+            - '\AppData\Roaming\'
+    condition: selection_event and selection_archiver and selection_archive_extension and selection_user_data
+falsepositives:
+    - User-created archives and approved backup operations
+level: medium

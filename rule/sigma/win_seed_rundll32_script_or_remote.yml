@@ -1,0 +1,31 @@
+title: Rundll32 Executes Script Or Remote Content
+id: 84c5b9e0-3e8a-4fe0-833d-409b51db432a
+status: test
+description: Detects rundll32 command lines that execute script protocols or reference remote content.
+references:
+    - https://attack.mitre.org/techniques/T1218/011/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1218.011
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\rundll32.exe'
+    selection_cli:
+        CommandLine|contains:
+            - 'javascript:'
+            - 'vbscript:'
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+            - 'url.dll,FileProtocolHandler'
+    condition: all of selection_*
+falsepositives:
+    - Legacy applications opening URLs through url.dll
+level: high

@@ -1,0 +1,4 @@
+pySigma==1.5.1
+pySigma-backend-elasticsearch==2.1.1
+PyYAML==6.0.3
+

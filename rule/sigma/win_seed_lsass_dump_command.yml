@@ -1,0 +1,39 @@
+title: Command Line Requests LSASS Memory Dump
+id: 42ea7ef0-49c5-41d7-ba02-c981fd5a3b90
+status: test
+description: Detects high-signal command lines requesting an LSASS process memory dump through common dump tools or comsvcs MiniDump.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_procdump:
+        Image|endswith:
+            - '\procdump.exe'
+            - '\procdump64.exe'
+        CommandLine|contains|all:
+            - 'lsass'
+            - ' -ma '
+    selection_comsvcs:
+        Image|endswith: '\rundll32.exe'
+        CommandLine|contains|all:
+            - 'comsvcs.dll'
+            - 'MiniDump'
+    selection_other:
+        CommandLine|contains:
+            - 'sekurlsa::logonpasswords'
+            - 'lsass.dmp'
+            - 'dumpert'
+    condition: selection_event and (selection_procdump or selection_comsvcs or selection_other)
+falsepositives:
+    - Authorized forensic acquisition and credential-security testing
+level: critical
+

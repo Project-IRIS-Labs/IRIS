@@ -1,0 +1,32 @@
+title: Administrative Share Connected By Net Command
+id: c96c8d51-2b50-4a46-aa5e-11c6ee2c198f
+status: test
+description: Detects net.exe or net1.exe connecting to a remote administrative share.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith:
+            - '\net.exe'
+            - '\net1.exe'
+    selection_use:
+        CommandLine|contains: ' use '
+    selection_share:
+        CommandLine|contains:
+            - '\ADMIN$'
+            - '\C$'
+            - '\IPC$'
+    condition: all of selection_*
+falsepositives:
+    - Authorized remote administration and deployment tooling
+level: medium

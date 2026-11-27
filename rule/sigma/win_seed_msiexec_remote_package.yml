@@ -1,0 +1,33 @@
+title: Msiexec Installs Remote Package
+id: eee10536-f000-4e93-9479-a01371873760
+status: test
+description: Detects msiexec installing or executing a package from a remote URL.
+references:
+    - https://attack.mitre.org/techniques/T1218/007/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1218.007
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\msiexec.exe'
+    selection_install:
+        CommandLine|contains:
+            - ' /i '
+            - ' /package '
+            - ' /a '
+    selection_remote:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+    condition: all of selection_*
+falsepositives:
+    - Approved software deployment systems installing packages over HTTP
+level: high

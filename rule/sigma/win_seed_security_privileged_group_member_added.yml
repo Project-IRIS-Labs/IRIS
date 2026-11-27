@@ -1,0 +1,27 @@
+title: Member Added To Privileged Local Group
+id: e69b1614-8331-4303-b2ad-69aa5fda6c7e
+status: test
+description: Detects Security Event 4732 when a member is added to the local Administrators or Remote Desktop Users group.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4732
+    - https://attack.mitre.org/techniques/T1098/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection_event:
+        EventID: '4732'
+    selection_group:
+        TargetSid:
+            - 'S-1-5-32-544'
+            - 'S-1-5-32-555'
+    condition: all of selection_*
+falsepositives:
+    - Approved local administrator and remote access group changes
+level: high

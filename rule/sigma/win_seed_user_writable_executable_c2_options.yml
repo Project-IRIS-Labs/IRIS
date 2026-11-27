@@ -1,0 +1,48 @@
+title: User-Writable Executable With Network Command Options
+id: ff58d638-aa58-41f0-99c3-383b2c9a1ddd
+status: test
+description: Detects an executable launched from a user-writable directory with both a network location and command, callback, beacon, or exfiltration-style options. No filename, host, or IP IOC is required.
+references:
+    - https://attack.mitre.org/techniques/T1071/001/
+    - https://attack.mitre.org/techniques/T1105/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.command-and-control
+    - attack.t1071.001
+    - attack.t1105
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_user_path:
+        Image|contains:
+            - '\AppData\Local\Temp\'
+            - '\AppData\Roaming\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+    selection_network:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+    selection_control_option:
+        CommandLine|contains:
+            - '--command'
+            - '--c2'
+            - '--callback'
+            - '--beacon'
+            - '--fetch'
+            - '--exfil'
+            - '--interval'
+            - 'commands-page'
+            - 'communication-start'
+    condition: all of selection_*
+falsepositives:
+    - Portable developer tools and approved agents with explicit network-control options
+level: high
+

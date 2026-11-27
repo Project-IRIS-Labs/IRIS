@@ -1,0 +1,35 @@
+title: Curl Uploads Local Content
+id: 747cd7df-3dd9-4686-b9cf-6bed912f1fb9
+status: test
+description: Detects curl using upload options to transfer local content to a remote destination.
+references:
+    - https://attack.mitre.org/techniques/T1048/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.exfiltration
+    - attack.t1048
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\curl.exe'
+    selection_upload:
+        CommandLine|contains:
+            - ' --upload-file '
+            - ' -T '
+            - ' --data-binary @'
+            - ' -F @'
+    selection_remote:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+            - 'sftp://'
+    condition: all of selection_*
+falsepositives:
+    - Approved API, package, and artifact upload workflows
+level: medium

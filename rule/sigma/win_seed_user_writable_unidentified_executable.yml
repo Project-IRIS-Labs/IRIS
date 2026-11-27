@@ -1,0 +1,33 @@
+title: Unidentified Executable Started From User-Writable Directory
+id: f69c2bc1-4595-4c67-b6a4-18a0d75a49de
+status: test
+description: Detects a process launched from a commonly user-writable directory when both publisher and original filename metadata are absent. The rule uses no filename, hash, host, or IP IOC.
+references:
+    - https://attack.mitre.org/techniques/T1036/
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_susp_execution_from_public_folder_as_parent.yml
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1036
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_user_path:
+        Image|contains:
+            - '\AppData\Local\Temp\'
+            - '\AppData\Roaming\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+    selection_missing_metadata:
+        OriginalFileName: '-'
+        Company: '-'
+    condition: all of selection_*
+falsepositives:
+    - Internally developed or portable software without Windows version metadata
+    - Temporary executables created by approved installers and self-extracting packages
+level: medium

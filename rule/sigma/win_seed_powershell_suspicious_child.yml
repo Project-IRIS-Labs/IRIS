@@ -1,0 +1,40 @@
+title: PowerShell Spawns Proxy Execution Utility
+id: 342b804f-dae5-42c0-a404-534e6b210ee4
+status: test
+description: Detects PowerShell spawning a utility commonly abused for proxy execution, transfer, scripting, persistence, or remote management.
+references:
+    - https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/process_creation/proc_creation_win_powershell_susp_child_processes.yml
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.t1059.001
+    - attack.t1218
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_parent:
+        ParentImage|endswith:
+            - '\powershell.exe'
+            - '\powershell_ise.exe'
+            - '\pwsh.exe'
+    selection_child:
+        Image|endswith:
+            - '\bitsadmin.exe'
+            - '\certutil.exe'
+            - '\cscript.exe'
+            - '\forfiles.exe'
+            - '\hh.exe'
+            - '\mshta.exe'
+            - '\regsvr32.exe'
+            - '\rundll32.exe'
+            - '\schtasks.exe'
+            - '\wmic.exe'
+            - '\wscript.exe'
+    condition: all of selection_*
+falsepositives:
+    - Administrative PowerShell scripts that intentionally invoke Windows utilities
+level: medium

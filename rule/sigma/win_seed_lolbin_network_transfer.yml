@@ -1,0 +1,37 @@
+title: Native Utility Used For Network File Transfer
+id: 911b894c-f112-4cc3-9794-35e869426a14
+status: test
+description: Detects Windows-native or commonly present command-line utilities used to retrieve remote content.
+references:
+    - https://attack.mitre.org/techniques/T1105/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith:
+            - '\certutil.exe'
+            - '\bitsadmin.exe'
+            - '\curl.exe'
+            - '\wget.exe'
+            - '\finger.exe'
+    selection_network:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+            - ' -urlcache '
+            - ' /transfer '
+            - ' /download '
+    condition: all of selection_*
+falsepositives:
+    - Approved software retrieval and administrative file transfer
+level: medium
+

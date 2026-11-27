@@ -1,0 +1,35 @@
+title: Cmstp Loads Suspicious INF
+id: 67ec06c1-f101-4cd6-85a2-2b9dbe4393dc
+status: test
+description: Detects cmstp silently loading an INF file from a user-writable path or remote location.
+references:
+    - https://attack.mitre.org/techniques/T1218/003/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1218.003
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\cmstp.exe'
+    selection_silent:
+        CommandLine|contains:
+            - ' /s '
+            - ' /au '
+    selection_location:
+        CommandLine|contains:
+            - '\AppData\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Temp\'
+            - 'http://'
+            - 'https://'
+    condition: all of selection_*
+falsepositives:
+    - Enterprise connection profile deployment using cmstp
+level: high

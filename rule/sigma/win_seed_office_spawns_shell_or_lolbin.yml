@@ -1,0 +1,48 @@
+title: Office Application Spawns Shell Or Proxy Execution Utility
+id: f966279e-8413-4cde-8e64-4a878bd07131
+status: test
+description: Detects an Office-family application spawning a shell, script interpreter, or common proxy execution utility.
+references:
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_office_susp_child_processes.yml
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.t1204.002
+    - attack.t1059
+    - attack.t1218
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_parent:
+        ParentImage|endswith:
+            - '\winword.exe'
+            - '\excel.exe'
+            - '\powerpnt.exe'
+            - '\outlook.exe'
+            - '\onenote.exe'
+            - '\msaccess.exe'
+            - '\mspub.exe'
+            - '\visio.exe'
+    selection_child:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+            - '\msiexec.exe'
+            - '\certutil.exe'
+            - '\bitsadmin.exe'
+            - '\schtasks.exe'
+    condition: all of selection_*
+falsepositives:
+    - Approved Office add-ins and document automation
+level: high
+

@@ -1,0 +1,35 @@
+title: Sc Creates Or Configures Remote Service
+id: f0b03460-b420-4ee0-9513-20ce0ca4af50
+status: test
+description: Detects sc.exe addressing a remote host while creating or changing a service.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+    - https://attack.mitre.org/techniques/T1543/003/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.lateral-movement
+    - attack.persistence
+    - attack.t1021.002
+    - attack.t1543.003
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\sc.exe'
+    selection_remote:
+        CommandLine|contains:
+            - 'sc.exe \\'
+            - 'sc \\'
+            - 'sc.exe" \\'
+    selection_action:
+        CommandLine|contains:
+            - ' create '
+            - ' config '
+    condition: all of selection_*
+falsepositives:
+    - Authorized remote service administration and software deployment
+level: high

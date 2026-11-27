@@ -1,0 +1,23 @@
+title: Windows Service Installed Security Audit
+id: 22b927e8-d886-494c-a5e2-219cbc49e600
+status: test
+description: Detects Security Event 4697 indicating installation of a Windows service. The LLM must inspect the service image, account, and surrounding process events.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697
+    - https://attack.mitre.org/techniques/T1543/003/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1543.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: '4697'
+    condition: selection
+falsepositives:
+    - Approved software, drivers, endpoint agents, and administrative service installation
+level: medium

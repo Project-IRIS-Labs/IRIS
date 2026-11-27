@@ -1,0 +1,40 @@
+title: Registry Run Key Persistence Request
+id: 95ba873c-5bf3-4c13-9aeb-fe9ab1c832c8
+status: test
+description: Detects command-line requests to add or modify common Run and RunOnce persistence keys. It reports the request without claiming that the registry write succeeded.
+references:
+    - https://attack.mitre.org/techniques/T1547/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_run_path:
+        CommandLine|contains:
+            - '\Software\Microsoft\Windows\CurrentVersion\Run'
+            - '\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+            - '\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'
+    selection_reg:
+        Image|endswith: '\reg.exe'
+        CommandLine|contains:
+            - ' add '
+            - 'add "HK'
+    selection_powershell:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - 'Set-ItemProperty'
+            - 'New-ItemProperty'
+            - 'Set-Item'
+    condition: selection_event and selection_run_path and (selection_reg or selection_powershell)
+falsepositives:
+    - Legitimate software configuring per-user startup
+level: medium
+

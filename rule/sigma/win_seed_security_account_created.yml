@@ -1,0 +1,22 @@
+title: Windows User Account Created
+id: f0cd33a8-5c7c-4da4-8ddc-6d8eef9cce20
+status: test
+description: Detects Security Event 4720 indicating creation of a user account.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4720
+    - https://attack.mitre.org/techniques/T1136/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.t1136
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: '4720'
+    condition: selection
+falsepositives:
+    - Authorized identity provisioning and local account creation
+level: medium

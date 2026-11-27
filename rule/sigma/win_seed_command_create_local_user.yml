@@ -1,0 +1,31 @@
+title: Command Creates Local User
+id: ff157bb7-cd95-4741-bb19-ccb750304f23
+status: test
+description: Detects net.exe or net1.exe creating a local user account.
+references:
+    - https://attack.mitre.org/techniques/T1136/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith:
+            - '\net.exe'
+            - '\net1.exe'
+    selection_user:
+        CommandLine|contains: ' user '
+    selection_add:
+        CommandLine|contains:
+            - ' /add'
+            - ' -add'
+    condition: all of selection_*
+falsepositives:
+    - Help desk and provisioning workflows creating approved local accounts
+level: medium

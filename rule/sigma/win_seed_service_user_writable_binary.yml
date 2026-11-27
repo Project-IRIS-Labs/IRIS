@@ -1,0 +1,44 @@
+title: Service Creation Or Reconfiguration With User-Writable Binary
+id: 2591fdaa-811b-4fde-ade2-28054422f8ad
+status: test
+description: Detects service creation or binary-path reconfiguration that points to a user-writable or temporary directory.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1543.003
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_sc:
+        Image|endswith: '\sc.exe'
+        CommandLine|contains:
+            - ' create '
+            - ' config '
+    selection_powershell:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - 'New-Service'
+            - 'Set-Service'
+            - 'Win32_Service'
+    selection_user_path:
+        CommandLine|contains:
+            - '\AppData\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+            - '%TEMP%'
+            - '%APPDATA%'
+    condition: selection_event and (selection_sc or selection_powershell) and selection_user_path
+falsepositives:
+    - Development services and approved per-user agents
+level: high
+

@@ -1,0 +1,32 @@
+title: HTML Help Opens Remote Or User-Writable Content
+id: 494b8841-379b-42af-94e8-ed7118191b55
+status: test
+description: Detects hh.exe opening remote CHM content or a help file from a user-writable location.
+references:
+    - https://attack.mitre.org/techniques/T1218/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1218.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\hh.exe'
+    selection_location:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - '\\'
+            - '\AppData\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Temp\'
+    condition: all of selection_*
+falsepositives:
+    - Users opening downloaded or network-hosted legitimate help files
+level: medium

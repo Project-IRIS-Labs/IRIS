@@ -1,0 +1,44 @@
+title: User-Writable Parent Spawns Shell Or System Control Utility
+id: e4c7ce60-bb0e-4055-a05f-b83444a7f203
+status: test
+description: Detects a process from a user-writable directory spawning a shell, interpreter, persistence utility, or signed proxy execution binary.
+references:
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_susp_execution_from_public_folder_as_parent.yml
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.t1059
+    - attack.t1218
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_parent_path:
+        ParentImage|contains:
+            - '\AppData\Local\Temp\'
+            - '\AppData\Roaming\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+    selection_child:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\reg.exe'
+            - '\schtasks.exe'
+            - '\sc.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+    condition: all of selection_*
+falsepositives:
+    - Portable administration tools and software installers executing system utilities
+level: high
+

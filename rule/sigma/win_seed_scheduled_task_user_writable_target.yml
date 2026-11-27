@@ -1,0 +1,37 @@
+title: Scheduled Task Creation With User-Writable Target
+id: 4785c45f-1877-4cbb-9089-efc76ad3a850
+status: test
+description: Detects a scheduled-task creation request whose task action references a user-writable or temporary directory.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.t1053.005
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\schtasks.exe'
+    selection_create:
+        CommandLine|contains:
+            - ' /create '
+            - ' -create '
+    selection_task_action:
+        CommandLine|contains:
+            - '\AppData\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+            - '%TEMP%'
+            - '%APPDATA%'
+    condition: all of selection_*
+falsepositives:
+    - Software installers and per-user update tasks
+level: medium
+

@@ -1,0 +1,22 @@
+title: Windows Scheduled Task Created Security Audit
+id: 052f3f06-7ad7-4e9a-89fc-3a9a8c7b6628
+status: test
+description: Detects Security Event 4698 indicating creation of a scheduled task. The LLM must inspect TaskContent and surrounding process activity.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698
+    - https://attack.mitre.org/techniques/T1053/005/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.t1053.005
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: '4698'
+    condition: selection
+falsepositives:
+    - Approved administrative and software update scheduled tasks
+level: low

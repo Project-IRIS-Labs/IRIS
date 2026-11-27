@@ -1,0 +1,26 @@
+[Unit]
+Description=IRIS SOC analyst console
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=iris
+Group=iris
+WorkingDirectory=/opt/iris/platform
+ExecStart=/usr/bin/python3 /opt/iris/platform/server.py --host 127.0.0.1 --port 8770
+EnvironmentFile=-/etc/iris/iris.env
+Environment=PYTHONUNBUFFERED=1
+Environment=SOC_ELK_BASE=/var/lib/iris
+Environment=SOC_FINAL_LEDGER_GLOB=/var/lib/iris/final_eval/set*/rule_plus_llm.sqlite
+Environment=SOC_BRIDGE_GLOB=
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/iris
+
+[Install]
+WantedBy=multi-user.target

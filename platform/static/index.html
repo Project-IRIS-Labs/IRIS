@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>IRIS · Security Operations</title>
+    <link rel="stylesheet" href="/app.css?v=20261127-2">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.2-3.2 8.5-8 10-4.8-1.5-8-4.8-8-10V6l8-3Z"/><path d="m9 12 2 2 4-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.7 19h18.6L12 3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-host" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8m-4-5v5"/></symbol>
+    <symbol id="i-rule" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 5H5v14h5m4-3 4-4-4-4m4 4H9"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="7" cy="19" r="1"/></symbol>
+  </svg>
+
+  <section id="loginScreen" class="login-screen" aria-labelledby="loginTitle">
+    <div class="login-visual">
+      <div class="login-brand"><span class="brand-mark">I</span><span>IRIS</span></div>
+      <div class="login-message">
+        <p class="eyebrow light">SECURITY OPERATIONS</p>
+        <h1>신호를 사건으로,<br>사건을 판단으로.</h1>
+        <p>Sigma 탐지와 AI 조사를 하나의 흐름에서 확인하고 대응합니다.</p>
+      </div>
+      <div class="signal-map" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
+      <p class="login-caption">Protected access · DEDALE research environment</p>
+    </div>
+    <div class="login-panel">
+      <form id="loginForm" class="login-card">
+        <div class="mobile-brand"><span class="brand-mark dark">I</span><span>IRIS</span></div>
+        <p class="eyebrow">ANALYST CONSOLE</p>
+        <h2 id="loginTitle">관제 콘솔 로그인</h2>
+        <p class="muted">승인된 보안 담당자만 접근할 수 있습니다.</p>
+        <label>아이디<input id="username" name="username" autocomplete="username" value="admin" required></label>
+        <label>비밀번호<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+        <p id="loginError" class="form-error" role="alert"></p>
+        <button class="primary-button wide" type="submit"><span>로그인</span></button>
+        <p class="login-help">Qwen GUI와 동일한 분석가 계정을 사용합니다.</p>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">I</span><div><strong>IRIS</strong><small>Security operations</small></div></div>
+      <nav class="nav-list" aria-label="주 메뉴">
+        <button class="nav-item active" data-view="overview"><svg><use href="#i-grid"/></svg><span>개요</span></button>
+        <button class="nav-item" data-view="incidents"><svg><use href="#i-alert"/></svg><span>Alert</span><em id="navIncidentCount">0</em></button>
+        <button class="nav-item" data-view="logs"><svg><use href="#i-logs"/></svg><span>로그 조회</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="environment-card">
+        <div class="status-line"><span class="live-dot"></span><strong>수집 정상</strong></div>
+        <p>Elasticsearch 연결됨</p>
+        <p>Windows 로그 수집</p>
+      </div>
+      <button id="userMenu" class="user-card">
+        <span class="avatar">AD</span><span><strong>admin</strong><small>Administrator</small></span><svg><use href="#i-chevron"/></svg>
+      </button>
+      <button id="logoutButton" class="logout-button hidden"><svg><use href="#i-logout"/></svg>로그아웃</button>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button id="mobileMenu" class="icon-button mobile-only" aria-label="메뉴"><svg><use href="#i-grid"/></svg></button>
+        <div class="global-search"><svg><use href="#i-search"/></svg><input id="globalSearch" placeholder="사건 ID, 호스트, 탐지 룰 검색" aria-label="전체 검색"><kbd>/</kbd></div>
+        <div class="top-actions">
+          <span id="lastUpdated" class="last-updated">업데이트 확인 중</span>
+          <button id="refreshButton" class="icon-button" aria-label="새로고침"><svg><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+
+      <main>
+        <section id="overviewView" class="view active">
+          <div class="page-heading">
+            <div><p class="eyebrow">OVERVIEW</p><h1>보안 운영 현황</h1><p>탐지부터 AI 조사, 담당자 판정까지 한눈에 확인합니다.</p></div>
+            <label class="dataset-select"><span>평가 세트</span><select id="overviewDataset"><option value="all">전체 세트</option></select></label>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card primary"><div class="metric-icon"><svg><use href="#i-alert"/></svg></div><div><span>전체 사건</span><strong id="metricTotal">—</strong><small id="metricUnreviewed">미검토 —</small></div></article>
+            <article class="metric-card danger"><div class="metric-icon"><svg><use href="#i-shield"/></svg></div><div><span>악성 판정</span><strong id="metricMalicious">—</strong><small>AI true positive</small></div></article>
+            <article class="metric-card warning"><div class="metric-icon"><svg><use href="#i-clock"/></svg></div><div><span>판단 보류</span><strong id="metricInconclusive">—</strong><small>추가 검토 필요</small></div></article>
+            <article class="metric-card calm"><div class="metric-icon"><svg><use href="#i-host"/></svg></div><div><span>영향 호스트</span><strong id="metricHosts">—</strong><small id="metricAnalyzing">분석 중 —</small></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel trend-panel">
+              <div class="panel-heading"><div><span>탐지 흐름</span><small id="trendRangeLabel">실시간 · 최근 1시간</small></div><div class="trend-heading-actions"><div class="legend"><i class="malicious"></i>악성<i class="uncertain"></i>보류</div><label class="trend-time-select"><svg><use href="#i-clock"/></svg><select id="trendMode" aria-label="개요 시간 선택"><option value="realtime" selected>실시간 · 최근 1시간</option><option value="range">고정 시간 범위</option><option value="duration">시작 + 기간</option></select></label></div></div>
+              <form id="trendTimeForm" class="trend-time-form hidden">
+                <div class="trend-mode-fields" data-trend-fields="range"><label><span>시작</span><input id="trendRangeStart" type="datetime-local" step="1"></label><label><span>종료</span><input id="trendRangeEnd" type="datetime-local" step="1"></label></div>
+                <div class="trend-mode-fields" data-trend-fields="duration"><label><span>시작</span><input id="trendDurationStart" type="datetime-local" step="1"></label><label><span>기간</span><div class="duration-input"><input id="trendDurationAmount" type="number" min="1" value="60"><select id="trendDurationUnit"><option value="minutes">분</option><option value="hours">시간</option></select></div></label></div>
+                <button class="primary-button" type="submit">적용</button>
+              </form>
+              <div id="trendChart" class="trend-chart"><div class="empty-state">데이터를 불러오는 중입니다.</div></div>
+            </article>
+            <article class="panel distribution-panel">
+              <div class="panel-heading"><div><span>위험도 분포</span><small>현재 사건 우선순위</small></div></div>
+              <div class="distribution-content"><div id="severityDonut" class="donut"><div><strong>0</strong><span>사건</span></div></div><div id="severityLegend" class="severity-legend"></div></div>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-heading"><div><span>최근 사건</span><small>AI 조사 결과가 반영된 사건 목록</small></div><button class="text-button" data-view-link="incidents">전체 사건 보기</button></div>
+            <div class="table-wrap"><table><thead><tr><th>사건</th><th>호스트</th><th>발생 시각</th><th>위험도</th><th>AI 판정</th><th>처리 상태</th><th></th></tr></thead><tbody id="recentTable"></tbody></table></div>
+          </article>
+        </section>
+
+        <section id="incidentsView" class="view">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">INCIDENTS</p><h1>보안 사건</h1><p>Sigma Alert를 사건 단위로 묶어 조사 결과를 관리합니다.</p></div>
+            <div class="list-count"><strong id="incidentTotal">0</strong><span>건</span></div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-search"><svg><use href="#i-search"/></svg><input id="incidentSearch" placeholder="사건, 호스트, 룰 검색"></div>
+            <label><span>평가 세트</span><select id="incidentDatasetFilter"><option value="all">전체</option></select></label>
+            <label><span>AI 판정</span><select id="verdictFilter"><option value="all">전체</option><option value="true_positive">악성</option><option value="inconclusive">판단 보류</option><option value="false_positive">정상</option><option value="pending">분석 중</option></select></label>
+            <label><span>위험도</span><select id="severityFilter"><option value="all">전체</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+            <label><span>처리 상태</span><select id="workflowFilter"><option value="all">전체</option><option value="new">신규</option><option value="triage">검토 중</option><option value="escalated">에스컬레이션</option><option value="resolved">처리 완료</option></select></label>
+          </div>
+          <article class="panel incident-list-panel">
+            <div class="table-wrap"><table class="incident-table"><thead><tr><th>위험도</th><th>사건</th><th>호스트</th><th>발생 시각</th><th>AI 판정</th><th>담당자 판정</th><th>상태</th><th></th></tr></thead><tbody id="incidentTable"></tbody></table></div>
+            <div id="listEmpty" class="empty-state hidden">조건에 맞는 사건이 없습니다.</div>
+          </article>
+        </section>
+
+        <section id="logsView" class="view">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">LOG EXPLORER</p><h1>로그 조회</h1><p>시간 범위를 선택하고 Elasticsearch의 Windows 원본 로그를 확인합니다.</p></div>
+            <div class="heading-context"><span class="context-label">데이터 보유 범위 · UTC</span><strong id="logAvailableRange">확인 중…</strong></div>
+          </div>
+
+          <form id="logSearchForm" class="log-search-panel panel">
+            <div class="log-search-heading"><div><span>시간 선택</span><small>모든 시각은 UTC 기준입니다.</small></div><span id="liveState" class="live-state hidden"><i></i>5초마다 갱신</span></div>
+            <div class="time-mode-grid" role="radiogroup" aria-label="시간 선택 방식">
+              <label class="time-mode active"><input type="radio" name="time_mode" value="realtime" checked><span><strong>실시간</strong><small>현재 시각 기준 최근 1시간</small></span></label>
+              <label class="time-mode"><input type="radio" name="time_mode" value="range"><span><strong>고정 시간 범위</strong><small>시작 시각부터 종료 시각까지</small></span></label>
+              <label class="time-mode"><input type="radio" name="time_mode" value="duration"><span><strong>시작 시각 + 기간</strong><small>시작부터 몇 분 또는 몇 시간</small></span></label>
+            </div>
+
+            <div class="time-fields">
+              <div class="mode-fields realtime-fields active" data-time-fields="realtime">
+                <div class="realtime-note"><span class="pulse-ring"><i></i></span><div><strong>최근 1시간 로그를 계속 확인합니다.</strong><small>화면을 벗어나면 자동 갱신이 멈춥니다.</small></div></div>
+              </div>
+              <div class="mode-fields" data-time-fields="range">
+                <label><span>시작 시각</span><input id="rangeStart" type="datetime-local" step="1"></label>
+                <label><span>종료 시각</span><input id="rangeEnd" type="datetime-local" step="1"></label>
+              </div>
+              <div class="mode-fields" data-time-fields="duration">
+                <label><span>시작 시각</span><input id="durationStart" type="datetime-local" step="1"></label>
+                <label><span>기간</span><div class="duration-input"><input id="durationAmount" type="number" min="1" max="10080" value="30"><select id="durationUnit"><option value="minutes">분</option><option value="hours">시간</option></select></div></label>
+              </div>
+            </div>
+
+            <div class="log-filter-grid">
+              <label><span>평가 세트</span><select id="logDataset"></select></label>
+              <label><span>호스트</span><select id="logHost"><option value="">전체 호스트</option></select></label>
+              <label><span>Event ID</span><input id="logEventCode" inputmode="numeric" maxlength="20" placeholder="예: 1, 4104"></label>
+              <label class="keyword-field"><span>키워드</span><input id="logKeyword" maxlength="160" placeholder="메시지, 명령행, 파일·레지스트리 경로"></label>
+              <label><span>표시 개수</span><select id="logSize"><option value="25">25개</option><option value="50">50개</option><option value="100" selected>100개</option><option value="200">200개</option></select></label>
+              <button id="logSearchButton" class="primary-button" type="submit"><svg><use href="#i-search"/></svg><span>로그 조회</span></button>
+            </div>
+          </form>
+
+          <article class="panel log-results-panel">
+            <div class="log-results-heading">
+              <div><span>조회 결과</span><small id="logQueryRange">시간 범위를 선택해 조회하세요.</small></div>
+              <div class="log-result-metrics"><span><strong id="logTotal">—</strong>전체</span><span><strong id="logReturned">—</strong>표시</span><span><strong id="logTook">—</strong>ms</span></div>
+            </div>
+            <div class="table-wrap"><table class="log-table"><thead><tr><th>시각(UTC)</th><th>호스트</th><th>Event ID</th><th>채널</th><th>프로세스·행위</th><th>메시지</th><th></th></tr></thead><tbody id="logTable"><tr><td colspan="7"><div class="empty-state">조회 조건을 선택해 주세요.</div></td></tr></tbody></table></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="incidentDrawer" class="incident-drawer" aria-label="사건 상세" aria-hidden="true">
+    <header class="drawer-header"><div><p id="drawerId" class="eyebrow">INCIDENT</p><h2 id="drawerTitle">사건 상세</h2></div><button id="closeDrawer" class="icon-button" aria-label="닫기"><svg><use href="#i-close"/></svg></button></header>
+    <div id="drawerContent" class="drawer-content"></div>
+  </aside>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js?v=20261127-3" defer></script>
+</body>
+</html>

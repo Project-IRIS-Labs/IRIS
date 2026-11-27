@@ -1,0 +1,28 @@
+title: Remote Desktop Enabled By Command
+id: e8bbd16a-cb80-48a0-865b-b19e83f77d4c
+status: test
+description: Detects command-line changes that enable Remote Desktop by setting fDenyTSConnections to zero.
+references:
+    - https://attack.mitre.org/techniques/T1021/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_value:
+        CommandLine|contains: 'fDenyTSConnections'
+    selection_enable:
+        CommandLine|contains:
+            - '/d 0'
+            - '-Value 0'
+            - '-PropertyType DWord -Value 0'
+    condition: all of selection_*
+falsepositives:
+    - Authorized remote support configuration
+level: high

@@ -1,0 +1,28 @@
+title: WMIC Creates A Process
+id: b70699e6-7535-4b90-9ad0-4fd18dca3e2f
+status: test
+description: Detects WMIC invoking the process call create method for local or remote command execution.
+references:
+    - https://attack.mitre.org/techniques/T1047/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.t1047
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\wmic.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'process'
+            - 'call'
+            - 'create'
+    condition: all of selection_*
+falsepositives:
+    - Legacy systems management tools using WMIC for approved automation
+level: high

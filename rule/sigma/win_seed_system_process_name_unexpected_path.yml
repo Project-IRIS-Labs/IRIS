@@ -1,0 +1,43 @@
+title: System Process Name Or Lookalike From Unexpected Path
+id: 32cef9cd-0256-46f3-a530-5a92f13d2cd4
+status: test
+description: Detects core Windows process names and common close lookalikes executing outside expected Windows directories.
+references:
+    - https://attack.mitre.org/techniques/T1036/005/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1036.005
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith:
+            - '\svchost.exe'
+            - '\scvhost.exe'
+            - '\svhost.exe'
+            - '\svch0st.exe'
+            - '\lsass.exe'
+            - '\services.exe'
+            - '\winlogon.exe'
+            - '\csrss.exe'
+            - '\csrsss.exe'
+            - '\smss.exe'
+            - '\spoolsv.exe'
+            - '\conhost.exe'
+            - '\taskhostw.exe'
+    filter_expected:
+        Image|contains:
+            - '\Windows\System32\'
+            - '\Windows\SysWOW64\'
+            - '\Windows\WinSxS\'
+    condition: selection_event and selection_image and not filter_expected
+falsepositives:
+    - Windows recovery and servicing paths not covered by the generic filter
+    - Application test fixtures intentionally using system-like names
+level: high
+

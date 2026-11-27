@@ -1,0 +1,36 @@
+title: Robocopy Stages User Data To Remote Or Public Path
+id: d5878a36-75f7-45cd-9d03-0586ecfb2370
+status: test
+description: Detects robocopy recursively copying user-profile data to a network share, public directory, or temporary staging path.
+references:
+    - https://attack.mitre.org/techniques/T1074/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.collection
+    - attack.t1074.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\robocopy.exe'
+    selection_source:
+        CommandLine|contains: '\Users\'
+    selection_recursive:
+        CommandLine|contains:
+            - ' /E'
+            - ' /MIR'
+            - ' /S'
+    selection_destination:
+        CommandLine|contains:
+            - '\\'
+            - '\Users\Public\'
+            - '\Windows\Temp\'
+            - '%TEMP%'
+    condition: all of selection_*
+falsepositives:
+    - Profile migration, backup, and authorized support collection
+level: medium

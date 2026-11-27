@@ -1,0 +1,31 @@
+title: Image File Execution Options Debugger Set
+id: 64450c01-5756-4cea-918a-9fe0194cd7af
+status: test
+description: Detects command-line modification of an Image File Execution Options Debugger value.
+references:
+    - https://attack.mitre.org/techniques/T1546/012/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546.012
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_tool:
+        Image|endswith:
+            - '\reg.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_key:
+        CommandLine|contains: 'Image File Execution Options'
+    selection_value:
+        CommandLine|contains: 'Debugger'
+    condition: all of selection_*
+falsepositives:
+    - Software debugging and application compatibility testing
+level: high

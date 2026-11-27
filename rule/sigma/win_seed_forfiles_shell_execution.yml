@@ -1,0 +1,33 @@
+title: Forfiles Launches Command Shell
+id: c037e680-3347-44b8-b700-3018bde92d38
+status: test
+description: Detects forfiles using its command option to launch a shell or script interpreter.
+references:
+    - https://attack.mitre.org/techniques/T1202/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.t1202
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\forfiles.exe'
+    selection_command:
+        CommandLine|contains: '/c'
+    selection_shell:
+        CommandLine|contains:
+            - 'cmd.exe'
+            - 'powershell'
+            - 'pwsh'
+            - 'wscript'
+            - 'cscript'
+            - 'mshta'
+    condition: all of selection_*
+falsepositives:
+    - Administrative cleanup scripts that use forfiles with cmd
+level: medium

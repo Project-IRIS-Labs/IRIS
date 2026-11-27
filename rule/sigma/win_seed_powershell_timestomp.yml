@@ -1,0 +1,33 @@
+title: PowerShell Modifies File Timestamps
+id: 49c75069-2797-4ac0-85bf-9143011a7710
+status: test
+description: Detects PowerShell Script Block content changing file creation, access, or write timestamps.
+references:
+    - https://attack.mitre.org/techniques/T1070/006/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1070.006
+logsource:
+    product: windows
+    category: ps_script
+detection:
+    selection_event:
+        EventID: '4104'
+    selection_property:
+        ScriptBlockText|contains:
+            - '.CreationTime'
+            - '.LastWriteTime'
+            - '.LastAccessTime'
+            - 'Set-ItemProperty'
+    selection_assignment:
+        ScriptBlockText|contains:
+            - 'Get-Date'
+            - '[DateTime]'
+            - '=('
+            - '= '
+    condition: all of selection_*
+falsepositives:
+    - Build, packaging, migration, and test scripts that normalize timestamps
+level: medium

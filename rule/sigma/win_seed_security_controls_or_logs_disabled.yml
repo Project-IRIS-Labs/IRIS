@@ -1,0 +1,45 @@
+title: Security Control Or Event Log Disable Command
+id: d15d4067-6806-452a-8109-a8e20dee00e9
+status: test
+description: Detects command-line requests to clear Windows event logs, disable Defender protection, or remove audit policy.
+references:
+    - https://attack.mitre.org/techniques/T1070/001/
+    - https://attack.mitre.org/techniques/T1562/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1070.001
+    - attack.t1562.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_wevtutil:
+        Image|endswith: '\wevtutil.exe'
+        CommandLine|contains:
+            - ' cl '
+            - ' clear-log '
+    selection_powershell_log:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - 'Clear-EventLog'
+            - 'Remove-EventLog'
+    selection_defender:
+        CommandLine|contains|all:
+            - 'Set-MpPreference'
+            - 'DisableRealtimeMonitoring'
+    selection_audit:
+        Image|endswith: '\auditpol.exe'
+        CommandLine|contains:
+            - '/clear'
+            - '/remove'
+    condition: selection_event and (selection_wevtutil or selection_powershell_log or selection_defender or selection_audit)
+falsepositives:
+    - Approved incident-response testing and maintenance procedures
+level: high
+

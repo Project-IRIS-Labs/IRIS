@@ -1,0 +1,30 @@
+title: InstallUtil Executes User-Writable Assembly
+id: e733729d-a12a-442d-872d-f7b33be9aea9
+status: test
+description: Detects InstallUtil loading an assembly from a user-writable or temporary directory.
+references:
+    - https://attack.mitre.org/techniques/T1218/004/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1218.004
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\InstallUtil.exe'
+    selection_path:
+        CommandLine|contains:
+            - '\AppData\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+            - '%TEMP%'
+    condition: all of selection_*
+falsepositives:
+    - Developer testing of .NET installer components from user workspaces
+level: high

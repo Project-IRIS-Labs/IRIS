@@ -1,0 +1,39 @@
+title: Suspicious Process Access To LSASS
+id: 703b1ec7-36b4-4993-8b39-f081449faef9
+status: test
+description: Detects Sysmon ProcessAccess events requesting access masks commonly used to read or dump LSASS memory.
+references:
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+    - https://attack.mitre.org/techniques/T1003/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_access
+detection:
+    selection_event:
+        EventID: '10'
+    selection_target:
+        TargetImage:
+            - 'C:\Windows\System32\lsass.exe'
+            - 'C:\Windows\Sysnative\lsass.exe'
+    selection_access:
+        GrantedAccess:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x143a'
+            - '0x1fffff'
+            - '0x40'
+    filter_system:
+        SourceImage|endswith:
+            - '\wininit.exe'
+            - '\csrss.exe'
+            - '\services.exe'
+    condition: all of selection_* and not filter_system
+falsepositives:
+    - Endpoint security, backup, identity, and diagnostic software accessing LSASS
+level: high

@@ -1,0 +1,38 @@
+title: PowerShell Process With Encoded Or In-Memory Primitive
+id: bc3116a3-3a5e-4ab4-9cb4-8812c176c807
+status: test
+description: Detects encoded, expression-based, reflective, or memory-loading primitives in a PowerShell process command line. Script-block telemetry is covered by a separate ps_script rule.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.execution
+    - attack.defense-evasion
+    - attack.t1059.001
+    - attack.t1027
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_powershell:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_primitive:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -encodedcommand '
+            - 'FromBase64String'
+            - 'Invoke-Expression'
+            - 'IEX('
+            - 'Reflection.Assembly'
+            - 'Add-Type'
+    condition: selection_event and selection_powershell and selection_primitive
+falsepositives:
+    - Security testing and authorized administrative automation
+    - Software deployment scripts using encoded configuration data
+level: high
+

@@ -1,0 +1,43 @@
+title: User-Writable Parent Spawns Discovery Utility
+id: 58419043-769e-473c-8021-0f878a588721
+status: test
+description: Detects a process from a user-writable directory spawning a native system or domain discovery utility.
+references:
+    - https://attack.mitre.org/tactics/TA0007/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.discovery
+    - attack.t1087
+    - attack.t1016
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_parent:
+        ParentImage|contains:
+            - '\AppData\'
+            - '\Users\Public\'
+            - '\Downloads\'
+            - '\Windows\Temp\'
+    selection_child:
+        Image|endswith:
+            - '\whoami.exe'
+            - '\nltest.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\dsquery.exe'
+            - '\dsget.exe'
+            - '\systeminfo.exe'
+            - '\quser.exe'
+            - '\qwinsta.exe'
+            - '\ipconfig.exe'
+            - '\route.exe'
+            - '\arp.exe'
+            - '\tasklist.exe'
+    condition: all of selection_*
+falsepositives:
+    - Portable support tools running approved inventory commands
+level: high

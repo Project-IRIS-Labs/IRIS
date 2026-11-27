@@ -1,0 +1,29 @@
+title: Certutil Decodes Or Extracts Content
+id: 3b61ea3f-3ff3-4fed-bde7-31348fce012b
+status: test
+description: Detects certutil decoding encoded content or extracting a URL cache entry.
+references:
+    - https://attack.mitre.org/techniques/T1140/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1140
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\certutil.exe'
+    selection_action:
+        CommandLine|contains:
+            - '-decode'
+            - '-decodehex'
+            - '-urlcache'
+            - '-split'
+    condition: all of selection_*
+falsepositives:
+    - Certificate administration and approved file decoding
+level: medium

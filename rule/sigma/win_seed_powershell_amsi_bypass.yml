@@ -1,0 +1,29 @@
+title: PowerShell Script Contains AMSI Bypass Primitive
+id: eb341e72-5ec7-4d7e-8c67-19276b447604
+status: test
+description: Detects PowerShell Script Block content associated with AMSI bypass attempts.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1562.001
+logsource:
+    product: windows
+    category: ps_script
+detection:
+    selection_event:
+        EventID: '4104'
+    selection_primitive:
+        ScriptBlockText|contains:
+            - 'AmsiUtils'
+            - 'amsiInitFailed'
+            - 'AmsiScanBuffer'
+            - 'amsiContext'
+            - 'amsiSession'
+            - 'System.Management.Automation.Amsi'
+    condition: all of selection_*
+falsepositives:
+    - Security research and authorized red team activity
+level: critical

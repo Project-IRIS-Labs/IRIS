@@ -1,0 +1,30 @@
+title: Regsvr32 Loads Remote Scriptlet
+id: 6fe7a289-1d5e-4da0-972a-24caaa17b2d8
+status: test
+description: Detects regsvr32 using remote content or the scrobj scriptlet mechanism.
+references:
+    - https://attack.mitre.org/techniques/T1218/010/
+author: IR_project
+date: 2026-11-15
+tags:
+    - attack.defense-evasion
+    - attack.t1218.010
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_event:
+        EventID: '1'
+    selection_image:
+        Image|endswith: '\regsvr32.exe'
+    selection_cli:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+            - 'scrobj.dll'
+            - '/i:'
+    condition: all of selection_*
+falsepositives:
+    - Software registration workflows using custom scriptlets
+level: high
