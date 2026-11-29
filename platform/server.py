@@ -266,6 +266,7 @@ def normalize_log_hit(hit, default_index=LOG_INDEX):
             "name": process.get("name"),
             "executable": process.get("executable"),
             "command_line": text(process.get("command_line"), 6000),
+            "entity_id": process.get("entity_id"),
             "pid": process.get("pid"),
             "parent": dict_value(process.get("parent")),
         },
@@ -493,6 +494,8 @@ def normalize_evidence(event, index):
     registry = dict_value(event.get("registry"))
     return {
         "index": event.get("event_index") or index,
+        "document_id": event.get("document_id") or event.get("id"),
+        "index_name": event.get("index") or event.get("_index"),
         "timestamp": event.get("timestamp") or event.get("time"),
         "event_code": str(event.get("event_code") or event.get("code") or ""),
         "action": event.get("event_action") or event.get("action"),
@@ -806,6 +809,27 @@ def build_incidents(records, reviews):
             "source_files": list(dict.fromkeys(item["source_file"] for item in items)),
         }
         incidents.append(incident)
+    alert_events = {}
+    for incident in incidents:
+        event = dict_value(incident.get("event"))
+        key = (
+            incident.get("index"),
+            event.get("timestamp"),
+            event.get("host"),
+            str(event.get("event_code") or ""),
+        )
+        alert_events[key] = incident["id"]
+    for incident in incidents:
+        for evidence in list_value(incident.get("evidence")):
+            key = (
+                incident.get("index"),
+                evidence.get("timestamp"),
+                evidence.get("host") or incident.get("host"),
+                str(evidence.get("event_code") or ""),
+            )
+            linked_incident = alert_events.get(key)
+            if linked_incident and linked_incident != incident["id"]:
+                evidence["linked_incident_id"] = linked_incident
     incidents.sort(key=lambda item: (item.get("timestamp") or "", item["id"]), reverse=True)
     return incidents
 

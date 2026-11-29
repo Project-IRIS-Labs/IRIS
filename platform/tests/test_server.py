@@ -112,6 +112,38 @@ class PlatformTests(unittest.TestCase):
         self.assertEqual(len(incidents), 2)
         self.assertEqual({item["dataset"] for item in incidents}, {"set01", "set02"})
 
+    def test_evidence_links_to_matching_alert_incident(self):
+        linked_time = "2025-01-06T10:03:45.018Z"
+        result = sample_result()
+        result["evidence_events"].append({
+            "event_index": 2,
+            "timestamp": linked_time,
+            "host": "CLIENT2.breach.local",
+            "event_code": "3",
+            "process": {"name": "scvhost.exe", "entity_id": "{guid-1}"},
+        })
+        alert = sample_alert("alert-3", "rule-3", "네트워크 연결", "other-document")
+        alert["event"]["timestamp"] = linked_time
+        alert["event"]["fields"]["event.code"] = "3"
+        connection = sqlite3.connect(self.ledger)
+        connection.execute(
+            "UPDATE investigations SET result_json = ? WHERE alert_id = ?",
+            (json.dumps(result), "alert-1"),
+        )
+        connection.execute(
+            "INSERT INTO investigations VALUES (?,?,?,?,?,?,?,?,?)",
+            ("alert-3", "rule-3", "other-document", linked_time, "done",
+             json.dumps(alert), json.dumps(sample_result()), None, "2026-11-20T10:00:00Z"),
+        )
+        connection.commit()
+        connection.close()
+        records, _ = server.load_records()
+        incidents = server.build_incidents(records, {})
+        source = next(item for item in incidents if item["alert_count"] == 2)
+        target = next(item for item in incidents if item["alert_count"] == 1)
+        linked = {item.get("linked_incident_id") for item in source["evidence"]}
+        self.assertIn(target["id"], linked)
+
     def test_review_is_saved_separately(self):
         incident_id = "INC-0123456789"
         result = server.save_review(incident_id, {
