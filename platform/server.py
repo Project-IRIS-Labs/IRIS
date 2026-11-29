@@ -219,12 +219,17 @@ def dataset_for_index(index):
     return next((dataset for dataset, value in DATASET_INDEXES.items() if value == index), "unknown")
 
 
+def dataset_label(dataset):
+    match = re.fullmatch(r"set(\d+)", str(dataset or ""), flags=re.IGNORECASE)
+    return f"Windows 엔드포인트 {match.group(1)}" if match else "Windows 엔드포인트"
+
+
 def selected_dataset(query, *, allow_all=True, default="all"):
     dataset = str(query.get("dataset", [default])[0]).casefold().strip()
     if dataset == "all" and allow_all:
         return dataset
     if dataset not in DATASET_INDEXES:
-        raise ValueError("평가 세트가 올바르지 않습니다.")
+        raise ValueError("관제 환경이 올바르지 않습니다.")
     return dataset
 
 
@@ -238,7 +243,7 @@ def dataset_catalog(incidents):
     return [
         {
             "id": dataset,
-            "label": dataset.upper(),
+            "label": dataset_label(dataset),
             "index": index,
             "incidents": counts[dataset],
         }
@@ -1258,7 +1263,7 @@ section{{margin-top:30px}} h3{{margin:0 0 14px;padding-bottom:9px;border-bottom:
 <header class="masthead"><div><div class="brand"><i>I</i>IRIS SECURITY OPERATIONS</div><small>보안 사건 분석 보고서</small></div><button class="print" onclick="window.print()">인쇄 · PDF 저장</button></header>
 <div class="incident-id">{safe(incident['id'])}</div><h1>{safe(incident['title'])}</h1>
 <div class="summary"><div class="summary-top"><div><span class="badge">{safe(verdict_labels.get(incident['ai_verdict'], incident['ai_verdict']))}</span><h2>{safe(incident.get('summary'), '분석 결과 없음')}</h2><p>{safe(incident.get('investigation'), 'Sigma 탐지 결과와 관련 로그를 기반으로 생성된 조사 결과입니다.')}</p></div><div class="score"><strong>{safe(incident['risk_score'])}</strong><span>RISK SCORE</span></div></div></div>
-<div class="meta"><div><span>평가 세트</span><strong>{safe(str(incident.get('dataset', 'unknown')).upper())}</strong></div><div><span>호스트</span><strong>{safe(incident.get('host'))}</strong></div><div><span>발생 시각</span><strong>{safe(incident.get('timestamp'))}</strong></div><div><span>위험도</span><strong>{safe(incident['severity']).title()}</strong></div><div><span>처리 상태</span><strong>{safe(workflow_labels.get(incident['workflow_status'], incident['workflow_status']))}</strong></div></div>
+<div class="meta"><div><span>관제 환경</span><strong>{safe(dataset_label(incident.get('dataset')))}</strong></div><div><span>호스트</span><strong>{safe(incident.get('host'))}</strong></div><div><span>발생 시각</span><strong>{safe(incident.get('timestamp'))}</strong></div><div><span>위험도</span><strong>{safe(incident['severity']).title()}</strong></div><div><span>처리 상태</span><strong>{safe(workflow_labels.get(incident['workflow_status'], incident['workflow_status']))}</strong></div></div>
 <section><h3>탐지 정보</h3>{rules}</section>
 <section><h3>확인된 근거</h3>{list_html(incident.get('findings', []))}</section>
 <section><h3>관련 로그 타임라인</h3><div class="timeline">{timeline}</div></section>

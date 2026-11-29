@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>IRIS · Security Operations</title>
-    <link rel="stylesheet" href="/app.css?v=20261129-1">
+    <link rel="stylesheet" href="/app.css?v=20261129-2">
 </head>
 <body>
   <svg class="svg-defs" aria-hidden="true">
@@ -36,7 +36,7 @@
         <p>Sigma 탐지와 AI 조사를 하나의 흐름에서 확인하고 대응합니다.</p>
       </div>
       <div class="signal-map" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
-      <p class="login-caption">Protected access · DEDALE research environment</p>
+      <p class="login-caption">Protected access · IRIS Security Operations</p>
     </div>
     <div class="login-panel">
       <form id="loginForm" class="login-card">
@@ -87,7 +87,7 @@
         <section id="overviewView" class="view active">
           <div class="page-heading">
             <div><p class="eyebrow">OVERVIEW</p><h1>보안 운영 현황</h1><p>탐지부터 AI 조사, 담당자 판정까지 한눈에 확인합니다.</p></div>
-            <label class="dataset-select"><span>평가 세트</span><select id="overviewDataset"><option value="all">전체 세트</option></select></label>
+            <label class="dataset-select"><span>관제 환경</span><select id="overviewDataset"><option value="all">전체 환경</option></select></label>
           </div>
 
           <div class="metric-grid">
@@ -126,7 +126,7 @@
           </div>
           <div class="filter-bar">
             <div class="filter-search"><svg><use href="#i-search"/></svg><input id="incidentSearch" placeholder="사건, 호스트, 룰 검색"></div>
-            <label><span>평가 세트</span><select id="incidentDatasetFilter"><option value="all">전체</option></select></label>
+            <label><span>관제 환경</span><select id="incidentDatasetFilter"><option value="all">전체 환경</option></select></label>
             <label><span>AI 판정</span><select id="verdictFilter"><option value="all">전체</option><option value="true_positive">악성</option><option value="inconclusive">판단 보류</option><option value="false_positive">정상</option><option value="pending">분석 중</option></select></label>
             <label><span>위험도</span><select id="severityFilter"><option value="all">전체</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
             <label><span>처리 상태</span><select id="workflowFilter"><option value="all">전체</option><option value="new">신규</option><option value="triage">검토 중</option><option value="escalated">에스컬레이션</option><option value="resolved">처리 완료</option></select></label>
@@ -166,7 +166,7 @@
             </div>
 
             <div class="log-filter-grid">
-              <label><span>평가 세트</span><select id="logDataset"></select></label>
+              <label><span>관제 환경</span><select id="logDataset"></select></label>
               <label><span>호스트</span><select id="logHost"><option value="">전체 호스트</option></select></label>
               <label><span>Event ID</span><input id="logEventCode" inputmode="numeric" maxlength="20" placeholder="예: 1, 4104"></label>
               <label class="keyword-field"><span>키워드</span><input id="logKeyword" maxlength="160" placeholder="메시지, 명령행, 파일·레지스트리 경로"></label>
@@ -193,6 +193,6 @@
     <div id="drawerContent" class="drawer-content"></div>
   </aside>
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="/app.js?v=20261129-1" defer></script>
+  <script src="/app.js?v=20261129-2" defer></script>
 </body>
 </html>

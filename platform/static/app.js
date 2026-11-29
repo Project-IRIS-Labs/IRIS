@@ -95,6 +95,11 @@ function badge(value, fallback = "—") {
   return `<span class="badge ${safe}">${escapeHtml(labels[value] || fallback)}</span>`;
 }
 
+function environmentLabel(value) {
+  const match = String(value || "").match(/^set(\d+)$/i);
+  return match ? `Windows 엔드포인트 ${match[1]}` : String(value || "Windows 엔드포인트");
+}
+
 function datasetOptions(includeAll, allLabel) {
   const first = includeAll ? `<option value="all">${allLabel}</option>` : "";
   return first + state.datasets.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.label)} · ${item.incidents}건</option>`).join("");
@@ -109,8 +114,8 @@ function fillDatasetSelect(selector, includeAll, allLabel) {
 }
 
 function populateDatasetSelectors() {
-  fillDatasetSelect("#overviewDataset", true, "전체 세트");
-  fillDatasetSelect("#incidentDatasetFilter", true, "전체");
+  fillDatasetSelect("#overviewDataset", true, "전체 환경");
+  fillDatasetSelect("#incidentDatasetFilter", true, "전체 환경");
   fillDatasetSelect("#logDataset", false, "");
 }
 
@@ -362,11 +367,10 @@ function renderSeverity(values, total) {
 }
 
 function incidentRow(item, compact = false) {
-  const dataset = String(item.dataset || "unknown").toUpperCase();
   const cells = compact
-    ? `<td><div class="incident-name"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(dataset)} · ${escapeHtml(item.id)} · Alert ${item.alert_count}개</small></div></td>
+    ? `<td><div class="incident-name"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.id)} · Alert ${item.alert_count}개</small></div></td>
        <td class="host-cell">${escapeHtml(item.host)}</td><td>${formatDate(item.timestamp)}</td><td>${badge(item.severity)}</td><td>${badge(item.ai_verdict)}</td><td>${badge(item.workflow_status)}</td>`
-    : `<td>${badge(item.severity)}</td><td><div class="incident-name"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(dataset)} · ${escapeHtml(item.id)} · ${escapeHtml(item.source)}</small></div></td>
+    : `<td>${badge(item.severity)}</td><td><div class="incident-name"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.id)} · ${escapeHtml(item.source)}</small></div></td>
        <td class="host-cell">${escapeHtml(item.host)}</td><td>${formatDate(item.timestamp)}</td><td>${badge(item.ai_verdict)}</td><td>${badge(item.analyst_verdict)}</td><td>${badge(item.workflow_status)}</td>`;
   return `<tr data-incident-id="${escapeHtml(item.id)}">${cells}<td><button class="row-button" aria-label="사건 열기"><svg><use href="#i-chevron"/></svg></button></td></tr>`;
 }
@@ -460,7 +464,7 @@ function renderLogs(result) {
   $("#logTotal").textContent = Number(result.total || 0).toLocaleString("ko-KR");
   $("#logReturned").textContent = Number(result.returned || 0).toLocaleString("ko-KR");
   $("#logTook").textContent = Number(result.took_ms || 0).toLocaleString("ko-KR");
-  $("#logQueryRange").textContent = `${String(result.dataset || "").toUpperCase()} · ${formatUtc(result.start)} ~ ${formatUtc(result.end)} · UTC${result.total > result.returned ? ` · 최신 ${result.returned}건 표시` : ""}`;
+  $("#logQueryRange").textContent = `${environmentLabel(result.dataset)} · ${formatUtc(result.start)} ~ ${formatUtc(result.end)} · UTC${result.total > result.returned ? ` · 최신 ${result.returned}건 표시` : ""}`;
   const body = $("#logTable");
   if (!result.events?.length) {
     body.innerHTML = `<tr><td colspan="7"><div class="empty-state">선택한 시간과 조건에 맞는 로그가 없습니다.</div></td></tr>`;
@@ -713,7 +717,7 @@ function renderDrawer(incident) {
   $("#drawerContent").innerHTML = `
     <section class="incident-hero">
       <div class="incident-hero-top"><div>${badge(incident.ai_verdict)}<h3>${escapeHtml(incident.summary)}</h3><p>${escapeHtml(incident.investigation || "Sigma 탐지 결과와 관련 로그를 바탕으로 생성된 AI 조사 결과입니다.")}</p></div><div class="risk-score"><strong>${incident.risk_score}</strong><span>RISK SCORE</span></div></div>
-      <div class="incident-meta"><div><span>평가 세트</span><strong>${escapeHtml(String(incident.dataset || "unknown").toUpperCase())}</strong></div><div><span>호스트</span><strong>${escapeHtml(incident.host)}</strong></div><div><span>발생 시각</span><strong>${formatDate(incident.timestamp, true)}</strong></div><div><span>분석 상태</span><strong>${incident.analysis_status === "complete" ? "분석 완료" : "분석 중"}</strong></div></div>
+      <div class="incident-meta"><div><span>관제 환경</span><strong>${escapeHtml(environmentLabel(incident.dataset))}</strong></div><div><span>호스트</span><strong>${escapeHtml(incident.host)}</strong></div><div><span>발생 시각</span><strong>${formatDate(incident.timestamp, true)}</strong></div><div><span>분석 상태</span><strong>${incident.analysis_status === "complete" ? "분석 완료" : "분석 중"}</strong></div></div>
       <div class="incident-report-action"><a class="report-button" href="/api/incidents/${encodeURIComponent(incident.id)}/report.html" download><svg><use href="#i-download"/></svg>HTML 보고서 내보내기</a></div>
     </section>
     <section class="detail-section"><h4><svg><use href="#i-rule"/></svg>탐지 정보</h4><div class="rule-list">${rules}</div><div class="tag-list" style="margin-top:12px">${techniques}</div><p class="muted">${incident.alert_count > 1 ? `동일 사건으로 묶인 Alert ${incident.alert_count}개` : "단일 Alert 사건"} · ${escapeHtml(incident.source)}</p></section>
